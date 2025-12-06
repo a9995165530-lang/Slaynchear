@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLAUNSHEAR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+            image-rendering: pixelated;
+        }
+        
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Старый квадрат Minecraft как значок */
+        .minecraft-icon {
+            position: fixed;
+            top: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            z-index: 1;
+        }
+        
+        .minecraft-icon::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            width: 32px;
+            height: 32px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            opacity: 0.7;
+        }
+        
+        .minecraft-icon::after {
+            content: "";
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            width: 24px;
+            height: 24px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            opacity: 0.9;
+        }
+        
+        /* Анимированный кубик */
+        .cube-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            perspective: 800px;
+            z-index: -1;
+        }
+        
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            animation: rotate 20s infinite linear;
+        }
+        
+        .cube-face {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: #ffffff;
+            border: 3px solid #000000;
+            opacity: 0.2;
+        }
+        
+        .cube-front  { transform: translateZ(50px); }
+        .cube-back   { transform: rotateY(180deg) translateZ(50px); }
+        .cube-right  { transform: rotateY(90deg) translateZ(50px); }
+        .cube-left   { transform: rotateY(-90deg) translateZ(50px); }
+        .cube-top    { transform: rotateX(90deg) translateZ(50px); }
+        .cube-bottom { transform: rotateX(-90deg) translateZ(50px); }
+        
+        @keyframes rotate {
+            0%   { transform: rotateX(0) rotateY(0); }
+            100% { transform: rotateX(360deg) rotateY(360deg); }
+        }
+        
+        /* Сетка пикселей */
+        .pixel-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 20px 20px;
+            z-index: -2;
+        }
+        
+        /* Основной контент */
+        .content {
+            max-width: 500px;
+            margin: 120px auto 0;
+            padding: 0 20px;
+            text-align: center;
+        }
+        
+        /* Заголовок с иконкой Minecraft */
+        .title-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .title-icon {
+            width: 32px;
+            height: 32px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            position: relative;
+        }
+        
+        .title-icon::before {
+            content: "";
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            width: 24px;
+            height: 24px;
+            background: #ffffff;
+            border: 2px solid #000000;
+            opacity: 0.8;
+        }
+        
+        .title {
+            font-size: 42px;
+            font-weight: bold;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+        
+        /* Подзаголовок */
+        .subtitle {
+            font-size: 14px;
+            color: #aaaaaa;
+            letter-spacing: 1px;
+            margin-bottom: 60px;
+            text-transform: uppercase;
+        }
+        
+        /* Статус блок */
+        .status-block {
+            border: 1px solid #ffffff;
+            padding: 30px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.02);
+        }
+        
+        .status-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .status-version {
+            font-size: 14px;
+            color: #888888;
+            margin-bottom: 20px;
+        }
+        
+        /* Информация о файле */
+        .file-info {
+            font-size: 12px;
+            color: #666666;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+        
+        /* Счетчик */
+        .counter {
+            margin: 25px 0;
+            font-size: 14px;
+        }
+        
+        .counter-number {
+            font-size: 36px;
+            font-weight: bold;
+            margin: 10px 0;
+            letter-spacing: 2px;
+        }
+        
+        /* Кнопка */
+        .download-button {
+            width: 100%;
+            padding: 18px;
+            background: #ffffff;
+            color: #000000;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+        
+        .download-button:hover:not(:disabled) {
+            background: #000000;
+            color: #ffffff;
+            outline: 1px solid #ffffff;
+        }
+        
+        .download-button:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+        }
+        
+        /* Уведомление */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: #ffffff;
+            color: #000000;
+            border: 1px solid #000000;
+            font-size: 12px;
+            display: none;
+            z-index: 1000;
+            max-width: 250px;
+        }
+        
+        /* Минимальный футер */
+        .footer {
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid #333333;
+            font-size: 10px;
+            color: #444444;
+            letter-spacing: 1px;
+        }
+        
+        /* Анимация загрузки */
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .blinking {
+            animation: blink 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <!-- Значок Minecraft -->
+    <div class="minecraft-icon"></div>
+    
+    <!-- Фоновая сетка -->
+    <div class="pixel-grid"></div>
+    
+    <!-- Анимированный куб -->
+    <div class="cube-container">
+        <div class="cube">
+            <div class="cube-face cube-front"></div>
+            <div class="cube-face cube-back"></div>
+            <div class="cube-face cube-right"></div>
+            <div class="cube-face cube-left"></div>
+            <div class="cube-face cube-top"></div>
+            <div class="cube-face cube-bottom"></div>
+        </div>
+    </div>
+    
+    <!-- Уведомление -->
+    <div class="notification" id="notification"></div>
+    
+    <!-- Основной контент -->
+    <div class="content">
+        <div class="title-container">
+            <div class="title-icon"></div>
+            <h1 class="title">SLAUNSHEAR</h1>
+        </div>
+        
+        <div class="subtitle">MINECRAFT ЛАУНЧЕР</div>
+        
+        <div class="status-block">
+            <div class="status-text blinking" id="statusText">ЛАУНЧЕР НЕ ЗАГРУЖЕН</div>
+            <div class="status-version" id="versionText">ВЕРСИЯ: НЕ ДОСТУПНА</div>
+            
+            <div class="file-info" id="fileInfo">
+                ФАЙЛ ЛАУНЧЕРА ЕЩЕ НЕ ЗАГРУЖЕН
+            </div>
+            
+            <div class="counter">
+                СКАЧИВАНИЙ
+                <div class="counter-number" id="downloadCount">0</div>
+            </div>
+            
+            <button class="download-button" id="downloadBtn" disabled>
+                СКАЧАТЬ ЛАУНЧЕР
+            </button>
+        </div>
+        
+        <div class="footer">
+            SLAUNSHEAR LAUNCHER
+        </div>
+    </div>
+    
+    <script>
+        // Проверка наличия лаунчера
+        function checkLauncher() {
+            const launcherData = JSON.parse(localStorage.getItem('slaunshearLauncher'));
+            const downloadBtn = document.getElementById('downloadBtn');
+            const statusText = document.getElementById('statusText');
+            const versionText = document.getElementById('versionText');
+            const downloadCount = document.getElementById('downloadCount');
+            const fileInfo = document.getElementById('fileInfo');
+            
+            if (launcherData && launcherData.fileData) {
+                // Лаунчер доступен
+                statusText.textContent = 'ЛАУНЧЕР ДОСТУПЕН';
+                statusText.className = 'status-text';
+                statusText.style.color = '#ffffff';
+                
+                versionText.textContent = `ВЕРСИЯ: ${launcherData.version || '1.0'}`;
+                downloadCount.textContent = launcherData.downloads || 0;
+                downloadBtn.disabled = false;
+                
+                fileInfo.innerHTML = `
+                    ${launcherData.name || 'SLAUNSHEAR MINECRAFT'}<br>
+                    РАЗМЕР: ${launcherData.size || 'Н/Д'}<br>
+                    ОБНОВЛЕН: ${launcherData.lastUpdate || 'СЕГОДНЯ'}
+                `;
+            } else {
+                // Лаунчер не загружен
+                statusText.textContent = 'ЛАУНЧЕР НЕ ЗАГРУЖЕН';
+                statusText.className = 'status-text blinking';
+                statusText.style.color = '#888888';
+                
+                versionText.textContent = 'ВЕРСИЯ: НЕ ДОСТУПНА';
+                downloadCount.textContent = '0';
+                downloadBtn.disabled = true;
+                
+                fileInfo.textContent = 'ФАЙЛ ЛАУНЧЕРА ЕЩЕ НЕ ЗАГРУЖЕН';
+            }
+        }
+        
+        // Скачивание лаунчера
+        function downloadLauncher() {
+            const launcherData = JSON.parse(localStorage.getItem('slaunshearLauncher'));
+            
+            if (!launcherData || !launcherData.fileData) {
+                showNotification('ЛАУНЧЕР НЕ ДОСТУПЕН');
+                return;
+            }
+            
+            // Увеличиваем счетчик
+            launcherData.downloads = (launcherData.downloads || 0) + 1;
+            localStorage.setItem('slaunshearLauncher', JSON.stringify(launcherData));
+            
+            try {
+                // Преобразуем Base64 в Blob
+                const byteCharacters = atob(launcherData.fileData.split(',')[1]);
+                const byteNumbers = new Array(byteCharacters.length);
+                
+                for (let i = 0; i < byteCharacters.length; i++) {
+                    byteNumbers[i] = byteCharacters.charCodeAt(i);
+                }
+                
+                const byteArray = new Uint8Array(byteNumbers);
+                const blob = new Blob([byteArray], { type: 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                
+                // Создаем ссылку для скачивания
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = launcherData.fileName || 'SLAUNSHEAR_LAUNCHER.exe';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                
+                // Обновляем интерфейс
+                document.getElementById('downloadCount').textContent = launcherData.downloads;
+                showNotification('СКАЧИВАНИЕ НАЧАЛОСЬ');
+                
+                // Очистка памяти
+                setTimeout(() => URL.revokeObjectURL(url), 100);
+                
+            } catch (error) {
+                showNotification('ОШИБКА ПРИ СКАЧИВАНИИ');
+                console.error('Download error:', error);
+            }
+        }
+        
+        // Показать уведомление
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.display = 'block';
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 2000);
+        }
+        
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            // Первая проверка
+            checkLauncher();
+            
+            // Обработчик кнопки скачивания
+            document.getElementById('downloadBtn').addEventListener('click', downloadLauncher);
+            
+            // Автоматическая проверка каждые 3 секунды
+            setInterval(checkLauncher, 3000);
+            
+            // Клик по кубу для проверки статуса
+            document.querySelector('.cube-container').addEventListener('click', function() {
+                checkLauncher();
+                showNotification('СТАТУС ОБНОВЛЕН');
+            });
+            
+            // Клик по иконке Minecraft
+            document.querySelector('.minecraft-icon').addEventListener('click', function() {
+                checkLauncher();
+                showNotification('MINECRAFT LAUNCHER');
+            });
+        });
+        
+        // Глобальная функция для проверки статуса
+        window.checkStatus = function() {
+            checkLauncher();
+            showNotification('ПРОВЕРКА СТАТУСА');
+        };
+    </script>
+</body>
+</html>
